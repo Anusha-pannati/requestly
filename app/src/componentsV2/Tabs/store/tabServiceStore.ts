@@ -381,7 +381,7 @@ const createTabServiceStore = () => {
         },
 
         reorderTabs(draggedTabId, targetTabId) {
-          const { tabs } = get();
+          const { tabs, incrementVersion } = get();
 
           if (draggedTabId === targetTabId) {
             return;
@@ -415,6 +415,9 @@ const createTabServiceStore = () => {
           set({
             tabs: reorderedTabs,
           });
+
+          // Increment version to force re-render
+          incrementVersion();
         },
       }),
       {

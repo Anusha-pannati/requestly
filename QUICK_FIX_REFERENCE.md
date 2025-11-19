@@ -1,32 +1,37 @@
 # Quick Fix Reference - Tab Reordering Bug
 
 ## Problem
-🐛 Drag-and-drop worked but sometimes tabs weren't reordered correctly
+🐛 Drag-and-drop worked but tabs reverted to earlier positions (mostly couldn't move forward)
 
 ## Solution
-✅ Fixed the `reorderTabs` logic to find the target's position after removal instead of calculating it
+✅ Added missing `incrementVersion()` call to trigger re-renders after reordering
 
 ## What Changed
 
 **File**: `app/src/componentsV2/Tabs/store/tabServiceStore.ts`
 
-**Change**: In the `reorderTabs` method, replaced:
+**Critical Changes**:
+
+1. **Added incrementVersion to get()**: 
 ```typescript
-const adjustedTargetIndex = draggedIndex < targetIndex ? targetIndex - 1 : targetIndex;
-tabsArray.splice(adjustedTargetIndex, 0, draggedTab);
+const { tabs, incrementVersion } = get();
 ```
 
-With:
+2. **Added incrementVersion call after set()**:
 ```typescript
-const newTargetIndex = tabsArray.findIndex(([id]) => id === targetTabId);
-if (newTargetIndex === -1) return;
-tabsArray.splice(newTargetIndex, 0, draggedTab);
+set({
+  tabs: reorderedTabs,
+});
+
+// Increment version to force re-render
+incrementVersion();
 ```
 
 ## Why It Works
-- After removing a tab, indices shift
-- Instead of guessing the shift, we **find** where the target is now
-- This always gives the correct position
+- The `_version` state is used in TabsContainer's useMemo dependencies
+- Without incrementing version, React doesn't know to re-render
+- This caused tabs to appear reverted (old render, new state)
+- Now every reorder triggers a re-render, showing the updated order immediately
 
 ## Testing
 ```bash
