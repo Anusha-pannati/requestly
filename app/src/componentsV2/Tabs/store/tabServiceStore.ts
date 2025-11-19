@@ -49,6 +49,7 @@ type TabActions = {
   resetPreviewTab: () => void;
   setPreviewTab: (tabId: TabId) => void;
   setActiveTab: (tabId: TabId) => void;
+  reorderTabs: (draggedTabId: TabId, targetTabId: TabId) => void;
   _generateNewTabId: () => TabId;
   incrementVersion: () => void;
   getTabIdBySource: (sourceId: SourceId, sourceName: SourceName) => TabId | undefined;
@@ -377,6 +378,39 @@ const createTabServiceStore = () => {
           }
 
           return tabs.get(tabId)?.getState();
+        },
+
+        reorderTabs(draggedTabId, targetTabId) {
+          const { tabs } = get();
+
+          if (draggedTabId === targetTabId) {
+            return;
+          }
+
+          const tabsArray = Array.from(tabs.entries());
+          const draggedIndex = tabsArray.findIndex(([id]) => id === draggedTabId);
+          const targetIndex = tabsArray.findIndex(([id]) => id === targetTabId);
+
+          if (draggedIndex === -1 || targetIndex === -1) {
+            return;
+          }
+
+          // Remove the dragged tab from its current position
+          const [draggedTab] = tabsArray.splice(draggedIndex, 1);
+
+          // Adjust target index if dragging forward (to the right)
+          // After removing the dragged tab, indices shift down by 1 for tabs after it
+          const adjustedTargetIndex = draggedIndex < targetIndex ? targetIndex - 1 : targetIndex;
+
+          // Insert the dragged tab at the target position
+          tabsArray.splice(adjustedTargetIndex, 0, draggedTab);
+
+          // Create a new Map with the reordered tabs
+          const reorderedTabs = new Map(tabsArray);
+
+          set({
+            tabs: reorderedTabs,
+          });
         },
       }),
       {
