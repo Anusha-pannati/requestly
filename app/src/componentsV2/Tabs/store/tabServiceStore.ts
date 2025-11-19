@@ -398,12 +398,16 @@ const createTabServiceStore = () => {
           // Remove the dragged tab from its current position
           const [draggedTab] = tabsArray.splice(draggedIndex, 1);
 
-          // Adjust target index if dragging forward (to the right)
-          // After removing the dragged tab, indices shift down by 1 for tabs after it
-          const adjustedTargetIndex = draggedIndex < targetIndex ? targetIndex - 1 : targetIndex;
+          // Find the new index of the target tab after removing the dragged tab
+          // This ensures we always insert at the correct position
+          const newTargetIndex = tabsArray.findIndex(([id]) => id === targetTabId);
+
+          if (newTargetIndex === -1) {
+            return;
+          }
 
           // Insert the dragged tab at the target position
-          tabsArray.splice(adjustedTargetIndex, 0, draggedTab);
+          tabsArray.splice(newTargetIndex, 0, draggedTab);
 
           // Create a new Map with the reordered tabs
           const reorderedTabs = new Map(tabsArray);

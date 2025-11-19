@@ -21,9 +21,10 @@ This document describes the implementation of drag-and-drop functionality for re
      - Takes `draggedTabId` and `targetTabId` as parameters
      - Finds indices of both tabs in the current order
      - Removes the dragged tab from its position
-     - Adjusts target index when dragging forward (accounts for index shift after removal)
-     - Inserts the dragged tab at the correct target position
+     - Finds the target's NEW index in the modified array (after removal)
+     - Inserts the dragged tab at the target's position
      - Preserves the Map structure for persistence
+     - **Note**: Updated to use simpler, more reliable logic that finds the target's new index after removal instead of calculating adjustments
 
 2. **app/src/componentsV2/Tabs/components/TabsContainer.tsx**
    - Imported `DraggableTab` component
@@ -66,8 +67,8 @@ This document describes the implementation of drag-and-drop functionality for re
    - Converts tabs Map to array
    - Finds draggedIndex and targetIndex
    - Removes dragged tab from current position
-   - Adjusts targetIndex if dragging forward (draggedIndex < targetIndex)
-   - Inserts dragged tab at adjusted target position
+   - Finds the target tab's NEW index in the modified array
+   - Inserts dragged tab at the target's new position
    - Creates new Map with reordered tabs
    ↓
 9. Store triggers re-render with new tab order
